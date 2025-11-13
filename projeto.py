@@ -1,5 +1,3 @@
-
-
 import pandas as pd
 import random
 import numpy as np
@@ -9,20 +7,19 @@ from sklearn.preprocessing import MinMaxScaler
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
-# Caminho do arquivo CSV local
 CSV_PATH = "C:\\Users\\Gustavo\\Desktop\\Topicos\\b3_stocks_1994_2020.csv"
-WINDOW_SIZE = 10  # últimos 10 dias
+WINDOW_SIZE = 10  
 
-# ---------------- Carregar dados ----------------
 def carregar_dados():
     df = pd.read_csv(CSV_PATH)
     print(f"Arquivo carregado Total de linhas: {len(df)}")
     return df
 
-# ---------------- Heurísticas ----------------
+#Aleatorio
 def heuristica_aleatoria():
     return random.choice(["Comprar", "Não comprar"])
 
+#Simples
 def heuristica_simples(resultados):
     if len(resultados) < 2:
         return "N/A", 0.0
@@ -32,9 +29,7 @@ def heuristica_simples(resultados):
     decisao = "Comprar" if variacao > 0 else "Não comprar"
     return decisao, variacao
 
-# =====================================================
-# ---------------- MACHINE LEARNING --------------------
-# =====================================================
+# Machine Learning
 def preparar_dados_ml(df):
     df = df.copy()
     df['target'] = (df['close'].shift(-1) > df['close']).astype(int)
@@ -63,9 +58,7 @@ def prever_ml(modelo, X_test):
 
     return decisao, explicacao
 
-# =====================================================
-# ---------------- DEEP LEARNING -----------------------
-# =====================================================
+# Deep Learning
 def preparar_dados_para_lstm(df):
     features = df[['open', 'high', 'low', 'close', 'volume']].values
     scaler = MinMaxScaler()
@@ -107,9 +100,6 @@ def prever_dl(model, X, df):
 
     return decisao, explicacao
 
-# =====================================================
-# ---------------- CONSULTA FINAL ----------------------
-# =====================================================
 def consultar_acao(df):
     while True:
         codigo = input("\nDigite o código da ação (ex: ITUB4 ou ENTER para sair): ").upper().strip()
@@ -132,7 +122,6 @@ def consultar_acao(df):
         aleatoria = heuristica_aleatoria()
         simples, variacao = heuristica_simples(resultados)
 
-        # MACHINE LEARNING
         if len(resultados) > 30:
             X_train, X_test, y_train, y_test = preparar_dados_ml(resultados)
             modelo_ml = treinar_modelo_ml(X_train, y_train)
@@ -140,7 +129,6 @@ def consultar_acao(df):
         else:
             ml_decisao, ml_explicacao = "N/A", "Poucos dados para treinar o modelo de Machine Learning."
 
-        # DEEP LEARNING
         if len(resultados) > WINDOW_SIZE + 1:
             X, y, scaler = preparar_dados_para_lstm(resultados)
             model = treinar_modelo_dl(X, y)
